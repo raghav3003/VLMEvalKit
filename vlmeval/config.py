@@ -2653,3 +2653,25 @@ model_groups.append(nanovlm_series)
 
 for grp in model_groups:
     supported_VLM.update(grp)
+
+
+# === VLAFactory: register local fine-tuned / mid-trained checkpoints =========
+# If env var VLMEVAL_LOCAL_MODELS points at a YAML, register each entry into
+# supported_VLM so local checkpoints run exactly like stock baselines. Schema:
+#   <model_name>:
+#     class: InternVLChat        # optional, defaults to InternVLChat; resolved on vlmeval.vlm
+#     model_path: /abs/path      # this and any other keys are passed as kwargs to the class
+#     version: V2.0
+# This is the only change vs. upstream open-compass/VLMEvalKit; it adds no models by
+# default (no-op unless the env var is set), keeping the fork diff minimal.
+_local_models_yaml = os.environ.get("VLMEVAL_LOCAL_MODELS")
+if _local_models_yaml and os.path.exists(_local_models_yaml):
+    import yaml as _yaml
+
+    with open(_local_models_yaml) as _f:
+        _local_models = _yaml.safe_load(_f) or {}
+    for _name, _cfg in _local_models.items():
+        _cfg = dict(_cfg)
+        _cls = getattr(vlm, _cfg.pop("class", "InternVLChat"))
+        supported_VLM[_name] = partial(_cls, **_cfg)
+# === end VLAFactory ==========================================================
