@@ -17,6 +17,12 @@ class EmbSpatialBench(ImageMCQDataset):
 
     TYPE = 'MCQ'
 
+    # EmbSpatial stores options in a single 'options' list column (no A/B/C/D columns), so a
+    # model's generic build_multi_choice_prompt finds zero options and shows the model NO
+    # choices -> free-form answers -> 0% (unscoreable). This dataset's own build_prompt lays
+    # out 'A: ...\nB: ...' correctly, so force VLMEvalKit to use it.
+    force_use_dataset_prompt = True
+
     DATASET_URL = {
         'EmbSpatialBench': 'https://huggingface.co/datasets/lmms-lab-si/EASI-Leaderboard-Data/resolve/main/EmbSpatialBench.tsv'  # noqa: E501
     }
