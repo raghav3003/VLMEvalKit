@@ -534,6 +534,11 @@ def download_vladbench_from_hf():
 
 class VLADBench(ImageBaseDataset):
     TYPE = "VQA"
+    # VLADBench's `image` column holds external file paths (images live in a separate HF
+    # repo), NOT base64. Force VLMEvalKit to use this dataset's own build_prompt (which
+    # joins IMAGE_DIR + path) instead of a model's build_prompt -> dump_image, which would
+    # try to base64-decode the path and crash (binascii.Error).
+    force_use_dataset_prompt = True
     DATASET_URL = {
         "VLADBench": "https://huggingface.co/datasets/depth2world/VLADBench/resolve/main/VLADBench.tsv",
     }
